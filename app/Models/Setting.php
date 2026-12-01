@@ -10,6 +10,18 @@ class Setting extends Model
 
     protected static $cachedSettings = null;
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::clearCache());
+        static::deleted(fn () => self::clearCache());
+    }
+
+    public static function clearCache(): void
+    {
+        self::$cachedSettings = null;
+        \Illuminate\Support\Facades\Cache::forget('site_settings');
+    }
+
     /**
      * Retrieve a setting by its key with request-level caching.
      *

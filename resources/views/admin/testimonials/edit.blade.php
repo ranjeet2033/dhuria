@@ -23,7 +23,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.testimonials.update', $testimonial->id) }}" class="space-y-6">
+    <form method="POST" action="{{ route('admin.testimonials.update', $testimonial->id) }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -72,6 +72,18 @@
             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Review Content *</label>
             <textarea name="content" rows="4" required placeholder="Type customer review or words of praise..."
                       class="w-full border border-slate-200 focus:ring-1 focus:ring-[#C49A6C] focus:border-[#C49A6C] rounded-xl text-sm px-4 py-2.5">{{ old('content', $testimonial->content) }}</textarea>
+        </div>
+
+        <!-- Customer Photo (Optional) -->
+        <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Customer Photo (Optional)</label>
+            @if(!empty($testimonial->photo_path))
+                <div class="mb-2">
+                    <img src="{{ asset($testimonial->photo_path) }}" alt="{{ $testimonial->name }}" class="h-14 w-14 rounded-full object-cover border border-slate-200">
+                </div>
+            @endif
+            <input type="file" name="photo" accept="image/*"
+                   class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#C49A6C]/10 file:text-[#C49A6C] hover:file:bg-[#C49A6C]/20">
         </div>
 
         <!-- Submit Buttons -->

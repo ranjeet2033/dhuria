@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class TestimonialController extends Controller
 {
@@ -26,15 +28,29 @@ class TestimonialController extends Controller
             'location' => 'nullable|string|max:255',
             'content' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
 
-        Testimonial::create([
+        $data = [
             'name' => $request->name,
             'location' => $request->location,
             'content' => $request->content,
             'rating' => $request->rating,
             'is_active' => $request->has('is_active'),
-        ]);
+        ];
+
+        if ($request->hasFile('photo') && Schema::hasColumn('testimonials', 'photo_path')) {
+            $path = public_path('uploads/testimonials');
+            if (!file_exists($path)) {
+                mkdir($path, 0755, true);
+            }
+            $name = time() . '_' . uniqid() . '.' . $request->file('photo')->getClientOriginalExtension();
+            $request->file('photo')->move($path, $name);
+            $data['photo_path'] = 'uploads/testimonials/' . $name;
+        }
+
+        Testimonial::create($data);
+        Cache::forget('home_testimonials');
 
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial created successfully.');
     }
@@ -51,15 +67,29 @@ class TestimonialController extends Controller
             'location' => 'nullable|string|max:255',
             'content' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
 
-        $testimonial->update([
+        $data = [
             'name' => $request->name,
             'location' => $request->location,
             'content' => $request->content,
             'rating' => $request->rating,
             'is_active' => $request->has('is_active'),
-        ]);
+        ];
+
+        if ($request->hasFile('photo') && Schema::hasColumn('testimonials', 'photo_path')) {
+            $path = public_path('uploads/testimonials');
+            if (!file_exists($path)) {
+                mkdir($path, 0755, true);
+            }
+            $name = time() . '_' . uniqid() . '.' . $request->file('photo')->getClientOriginalExtension();
+            $request->file('photo')->move($path, $name);
+            $data['photo_path'] = 'uploads/testimonials/' . $name;
+        }
+
+        $testimonial->update($data);
+        Cache::forget('home_testimonials');
 
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial updated successfully.');
     }
@@ -67,6 +97,7 @@ class TestimonialController extends Controller
     public function destroy(Testimonial $testimonial)
     {
         $testimonial->delete();
+        Cache::forget('home_testimonials');
         return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial deleted successfully.');
     }
 }

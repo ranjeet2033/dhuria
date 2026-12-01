@@ -130,4 +130,74 @@ class OrderController extends Controller
             return redirect()->back()->with('error', 'Tracking Error: ' . $e->getMessage());
         }
     }
+
+    public function createDelhiveryShipment(Order $order, \App\Services\DelhiveryService $delhivery)
+    {
+        try {
+            $result = $delhivery->createShipment($order);
+            return redirect()->back()->with('success', 'OneDelhivery shipment created! Waybill: ' . ($result['waybill'] ?? ''));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'OneDelhivery Error: ' . $e->getMessage());
+        }
+    }
+
+    public function trackDelhiveryShipment(Order $order, \App\Services\DelhiveryService $delhivery)
+    {
+        try {
+            if (empty($order->delhivery_waybill)) {
+                return redirect()->back()->with('error', 'No OneDelhivery Waybill number found on this order.');
+            }
+
+            $tracking = $delhivery->trackShipment($order->delhivery_waybill);
+            if ($tracking) {
+                $status = $tracking['status'] ?? 'In Transit';
+                $order->update(['delhivery_status' => $status]);
+                $location = !empty($tracking['location']) ? ' (' . $tracking['location'] . ')' : '';
+                return redirect()->back()->with('success', 'OneDelhivery Status: ' . $status . $location);
+            }
+
+            return redirect()->back()->with('warning', 'No tracking updates available from OneDelhivery yet.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'OneDelhivery Tracking Error: ' . $e->getMessage());
+        }
+    }
+
+    public function requestDelhiveryPickup(Request $request, Order $order, \App\Services\DelhiveryService $delhivery)
+    {
+        try {
+            if (empty($order->delhivery_waybill)) {
+                return redirect()->back()->with('error', 'Please generate a OneDelhivery Waybill before requesting pickup.');
+            }
+
+            $pickupDate = $request->input('pickup_date', now()->addDay()->format('Y-m-d'));
+            $pickupTime = $request->input('pickup_time', '14:00:00');
+            $result = $delhivery->requestPickup($pickupDate, $pickupTime, 1);
+
+            if (!empty($result['pickup_id'])) {
+                $order->update(['delhivery_pickup_id' => $result['pickup_id']]);
+            }
+
+            return redirect()->back()->with('success', $result['message'] . (!empty($result['pickup_id']) ? ' (Pickup ID: ' . $result['pickup_id'] . ')' : ''));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'OneDelhivery Pickup Error: ' . $e->getMessage());
+        }
+    }
+
+    public function cancelDelhiveryShipment(Order $order, \App\Services\DelhiveryService $delhivery)
+    {
+        try {
+            if (empty($order->delhivery_waybill)) {
+                return redirect()->back()->with('error', 'No OneDelhivery Waybill found on this order.');
+            }
+
+            $delhivery->cancelShipment($order->delhivery_waybill);
+            $order->update([
+                'delhivery_status' => 'Cancelled',
+            ]);
+
+            return redirect()->back()->with('success', 'OneDelhivery shipment cancelled for Waybill ' . $order->delhivery_waybill);
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'OneDelhivery Cancel Error: ' . $e->getMessage());
+        }
+    }
 }

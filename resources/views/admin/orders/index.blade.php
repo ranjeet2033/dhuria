@@ -53,7 +53,14 @@
                 <tbody class="divide-y divide-slate-100 text-sm text-slate-650">
                     @forelse($orders as $order)
                         <tr class="hover:bg-slate-50/50 transition">
-                            <td class="px-6 py-4 font-semibold text-slate-800">{{ $order->order_number }}</td>
+                            <td class="px-6 py-4 font-semibold text-slate-800">
+                                <span>{{ $order->order_number }}</span>
+                                @if(!empty($order->delhivery_waybill))
+                                    <span class="block text-[10px] font-mono text-red-700 mt-0.5">Delhivery: {{ $order->delhivery_waybill }}</span>
+                                @elseif(!empty($order->shiprocket_awb_code))
+                                    <span class="block text-[10px] font-mono text-purple-700 mt-0.5">AWB: {{ $order->shiprocket_awb_code }}</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4">
                                 <span class="block font-medium text-slate-850">{{ $order->shipping_name }}</span>
                                 <span class="block text-xs text-slate-450">{{ $order->shipping_email }}</span>
@@ -80,6 +87,8 @@
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-750">Completed</span>
                                 @elseif($order->status === 'processing')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-750">Processing</span>
+                                @elseif($order->status === 'shipped')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700">Shipped</span>
                                 @elseif($order->status === 'cancelled')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Cancelled</span>
                                 @elseif($order->status === 'failed')

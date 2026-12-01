@@ -487,7 +487,11 @@ class CheckoutController extends Controller
         if ($orderId) {
             $order = Order::where('id', $orderId)->where('payment_status', 'pending')->with('items.product')->first();
             if ($order) {
-                $this->restoreCartAndCancelOrder($order, 'Payment cancelled by user.');
+                $isOwner = (auth()->check() && $order->user_id === auth()->id())
+                    || session()->has('guest_order_' . $order->order_number);
+                if ($isOwner) {
+                    $this->restoreCartAndCancelOrder($order, 'Payment cancelled by user.');
+                }
             }
         }
 
@@ -499,14 +503,16 @@ class CheckoutController extends Controller
     {
         $payload = $request->getContent();
         $sigHeader = $request->header('X-Razorpay-Signature');
-        $secret = config('services.razorpay.webhook_secret'); // You may need to add this in services.php if using webhooks
+        $secret = config('services.razorpay.webhook_secret') ?: \App\Models\Setting::get('razorpay_webhook_secret');
+        $key = config('services.razorpay.key') ?: \App\Models\Setting::get('razorpay_key');
+        $apiSecret = config('services.razorpay.secret') ?: \App\Models\Setting::get('razorpay_secret');
 
-        if (!$secret || !$sigHeader) {
-            return response()->json(['error' => 'Webhook secret or signature missing'], 400);
+        if (!$secret || !$sigHeader || !$key || !$apiSecret) {
+            return response()->json(['error' => 'Webhook secret, signature, or Razorpay keys missing'], 400);
         }
 
         try {
-            $api = new \Razorpay\Api\Api(config('services.razorpay.key'), config('services.razorpay.secret'));
+            $api = new \Razorpay\Api\Api($key, $apiSecret);
             $api->utility->verifyWebhookSignature($payload, $sigHeader, $secret);
         } catch (\Razorpay\Api\Errors\SignatureVerificationError $e) {
             Log::warning('Razorpay Webhook: Invalid signature — ' . $e->getMessage());
@@ -514,24 +520,28 @@ class CheckoutController extends Controller
         }
 
         $event = json_decode($payload, true);
+        if (!is_array($event) || empty($event['event'])) {
+            return response()->json(['error' => 'Invalid payload'], 400);
+        }
         Log::info('Razorpay Webhook received: ' . $event['event']);
 
         if ($event['event'] === 'payment.captured') {
-            $payment = $event['payload']['payment']['entity'];
-            $order = Order::where('razorpay_order_id', $payment['order_id'])->first();
+            $payment = $event['payload']['payment']['entity'] ?? [];
+            $order = !empty($payment['order_id']) ? Order::where('razorpay_order_id', $payment['order_id'])->first() : null;
             
             if ($order && $order->payment_status !== 'completed') {
                 $order->update([
-                    'payment_status' => 'completed',
-                    'status'         => 'processing',
+                    'payment_status'      => 'completed',
+                    'status'              => 'processing',
+                    'razorpay_payment_id' => $payment['id'] ?? $order->razorpay_payment_id,
                 ]);
                 Log::info('Razorpay Webhook: Order ' . $order->order_number . ' marked completed.');
             }
         }
 
         if ($event['event'] === 'payment.failed') {
-            $payment = $event['payload']['payment']['entity'];
-            $order = Order::where('razorpay_order_id', $payment['order_id'])->first();
+            $payment = $event['payload']['payment']['entity'] ?? [];
+            $order = !empty($payment['order_id']) ? Order::where('razorpay_order_id', $payment['order_id'])->first() : null;
             
             if ($order && $order->payment_status === 'pending') {
                 $order->update([

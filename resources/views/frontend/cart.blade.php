@@ -869,7 +869,7 @@
                         </div>
                         <div class="dh-trust-item">
                             <i class="bi bi-truck"></i>
-                            <span>Free Priority Shipping with Live Shiprocket Tracking</span>
+                            <span>Free Priority Shipping with Live OneDelhivery Tracking</span>
                         </div>
                         <div class="dh-trust-item">
                             <i class="bi bi-flower1"></i>

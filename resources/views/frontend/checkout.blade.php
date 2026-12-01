@@ -173,8 +173,9 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pincode <span class="text-rose-500">*</span></label>
-                                        <input type="text" name="shipping_zip" value="{{ old('shipping_zip', auth()->check() ? auth()->user()->zip : '') }}" :required="selectedAddressId === 'new'" 
+                                        <input type="text" name="shipping_zip" id="checkout_shipping_zip" value="{{ old('shipping_zip', auth()->check() ? auth()->user()->zip : '') }}" :required="selectedAddressId === 'new'" maxlength="6" oninput="checkCheckoutPincode(this.value)"
                                                class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-xs text-slate-900 font-medium focus:outline-none focus:border-[#081a30] focus:ring-1 focus:ring-[#081a30] transition" placeholder="6-digit Pincode">
+                                        <div id="checkout-pincode-status" class="text-[11px] font-semibold mt-1 hidden"></div>
                                     </div>
                                 </div>
 
@@ -485,6 +486,40 @@
             },
             { enableHighAccuracy: true, timeout: 8000 }
         );
+    };
+
+    let dlvPinTimer = null;
+    window.checkCheckoutPincode = function(pin) {
+        const statusEl = document.getElementById('checkout-pincode-status');
+        if (!statusEl) return;
+        const cleanPin = (pin || '').replace(/\D+/g, '');
+        if (cleanPin.length !== 6) {
+            statusEl.classList.add('hidden');
+            statusEl.textContent = '';
+            return;
+        }
+        clearTimeout(dlvPinTimer);
+        dlvPinTimer = setTimeout(() => {
+            fetch('/api/delhivery/serviceability?pincode=' + encodeURIComponent(cleanPin))
+                .then(res => res.json())
+                .then(payload => {
+                    if (!payload || !payload.success || !payload.data) {
+                        statusEl.classList.add('hidden');
+                        return;
+                    }
+                    const d = payload.data;
+                    statusEl.classList.remove('hidden');
+                    if (d.serviceable) {
+                        const modes = [d.prepaid ? 'Prepaid' : null, d.cod ? 'COD' : null].filter(Boolean).join(' & ');
+                        statusEl.className = 'text-[11px] font-semibold mt-1 text-emerald-700';
+                        statusEl.textContent = '✓ OneDelhivery serviceable' + (modes ? ' (' + modes + ')' : '');
+                    } else {
+                        statusEl.className = 'text-[11px] font-semibold mt-1 text-rose-600';
+                        statusEl.textContent = 'OneDelhivery delivery may not be available for this pincode.';
+                    }
+                })
+                .catch(() => statusEl.classList.add('hidden'));
+        }, 350);
     };
 </script>
 @endpush

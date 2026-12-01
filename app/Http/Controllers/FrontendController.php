@@ -7,6 +7,10 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Banner;
 use App\Models\Testimonial;
+use App\Models\ClientStory;
+use App\Services\DelhiveryService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class FrontendController extends Controller
 {
@@ -41,10 +45,37 @@ class FrontendController extends Controller
         $spotlightProduct1 = Product::where('name', 'like', '%MadhuCurex%')->first() ?? $dealOfWeek ?? $bestSellers->first();
         $spotlightProduct2 = Product::where('name', 'like', '%Pilecurex%')->first() ?? ($featuredProducts->count() > 1 ? $featuredProducts->skip(1)->first() : $bestSellers->skip(1)->first());
 
-        // Paginated "All Products" grid for the infinite scroll section
-        $allProducts = Product::where('is_active', true)->latest()->paginate(10)->withQueryString();
+        // Fetch ALL active products for the homepage complete catalog grid
+        $allProducts = Product::where('is_active', true)
+            ->with('category')
+            ->orderBy('is_bestseller', 'desc')
+            ->latest()
+            ->get();
 
-        return view('frontend.home', compact('banners', 'testimonials', 'bestSellers', 'featuredProducts', 'dealOfWeek', 'spotlightProduct1', 'spotlightProduct2', 'categories', 'allProducts'));
+        // Client-provided Videos & Customer Photos (safe check if migration hasn't run yet)
+        $clientVideos = collect();
+        $clientPhotos = collect();
+        if (Schema::hasTable('client_stories')) {
+            $clientStories = Cache::remember('home_client_stories', 1800, function () {
+                return ClientStory::where('is_active', true)->orderBy('sort_order')->latest()->get();
+            });
+            $clientVideos = $clientStories->where('type', 'video')->values();
+            $clientPhotos = $clientStories->where('type', 'photo')->values();
+        }
+
+        return view('frontend.home', compact(
+            'banners',
+            'testimonials',
+            'bestSellers',
+            'featuredProducts',
+            'dealOfWeek',
+            'spotlightProduct1',
+            'spotlightProduct2',
+            'categories',
+            'allProducts',
+            'clientVideos',
+            'clientPhotos'
+        ));
     }
 
     public function about()
@@ -291,6 +322,23 @@ class FrontendController extends Controller
 
         return response()->view('frontend.sitemap', compact('products', 'categories'))
                          ->header('Content-Type', 'text/xml');
+    }
+
+    public function checkDelhiveryServiceability(Request $request, DelhiveryService $delhivery)
+    {
+        $pincode = (string) $request->query('pincode', '');
+        try {
+            $result = $delhivery->checkServiceability($pincode);
+            return response()->json([
+                'success' => true,
+                'data'    => $result,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 }
 

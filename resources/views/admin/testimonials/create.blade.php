@@ -23,7 +23,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.testimonials.store') }}" class="space-y-6">
+    <form method="POST" action="{{ route('admin.testimonials.store') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -71,6 +71,13 @@
             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Review Content *</label>
             <textarea name="content" rows="4" required placeholder="Type customer review or words of praise..."
                       class="w-full border border-slate-200 focus:ring-1 focus:ring-[#C49A6C] focus:border-[#C49A6C] rounded-xl text-sm px-4 py-2.5">{{ old('content') }}</textarea>
+        </div>
+
+        <!-- Customer Photo (Optional) -->
+        <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Customer Photo (Optional)</label>
+            <input type="file" name="photo" accept="image/*"
+                   class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#C49A6C]/10 file:text-[#C49A6C] hover:file:bg-[#C49A6C]/20">
         </div>
 
         <!-- Submit Buttons -->

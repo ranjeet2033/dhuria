@@ -244,7 +244,18 @@
                                                         </div>
                                                     @endif
 
-                                                    @if($order->shiprocket_awb_code)
+                                                    @if(!empty($order->delhivery_waybill))
+                                                        <div class="pt-2 border-t border-slate-200/60 space-y-1">
+                                                            <div class="flex justify-between items-center">
+                                                                <span class="text-slate-500 text-[10px]">Delhivery Waybill</span>
+                                                                <span class="font-mono font-bold text-slate-800">{{ $order->delhivery_waybill }}</span>
+                                                            </div>
+                                                            <a href="https://www.delhivery.com/track/package/{{ $order->delhivery_waybill }}" target="_blank"
+                                                               class="w-full text-center block text-white font-extrabold text-[9px] py-1.5 rounded-lg transition bg-red-600 hover:bg-red-700" style="text-decoration: none !important;">
+                                                                <i class="fa-solid fa-magnifying-glass text-[8px] mr-1"></i> Track on OneDelhivery
+                                                            </a>
+                                                        </div>
+                                                    @elseif($order->shiprocket_awb_code)
                                                         <div class="pt-2 border-t border-slate-200/60 space-y-1">
                                                             <div class="flex justify-between items-center">
                                                                 <span class="text-slate-500 text-[10px]">Shiprocket AWB</span>

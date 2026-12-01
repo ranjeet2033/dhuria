@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialControll
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\BannerController as AdminBannerController;
+use App\Http\Controllers\Admin\ClientStoryController as AdminClientStoryController;
 
 
 Route::get('/', [FrontendController::class, 'home'])->name('home');
@@ -67,6 +68,7 @@ Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.in
 
 Route::get('/api/product/{slug}', [FrontendController::class, 'apiProductDetails'])->name('api.product.details');
 Route::get('/api/reverse-geocode', [CheckoutController::class, 'reverseGeocode'])->name('api.reverse_geocode');
+Route::get('/api/delhivery/serviceability', [FrontendController::class, 'checkDelhiveryServiceability'])->name('api.delhivery.serviceability');
 
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -120,6 +122,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('products', AdminProductController::class);
     Route::resource('categories', AdminCategoryController::class);
     Route::resource('testimonials', AdminTestimonialController::class);
+    Route::resource('client-stories', AdminClientStoryController::class);
     Route::resource('coupons', AdminCouponController::class);
     Route::resource('banners', AdminBannerController::class);
     
@@ -129,6 +132,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
     Route::post('orders/{order}/shiprocket/create', [AdminOrderController::class, 'createShiprocketShipment'])->name('orders.shiprocket.create');
     Route::get('orders/{order}/shiprocket/track', [AdminOrderController::class, 'trackShiprocketShipment'])->name('orders.shiprocket.track');
+    Route::post('orders/{order}/delhivery/create', [AdminOrderController::class, 'createDelhiveryShipment'])->name('orders.delhivery.create');
+    Route::get('orders/{order}/delhivery/track', [AdminOrderController::class, 'trackDelhiveryShipment'])->name('orders.delhivery.track');
+    Route::post('orders/{order}/delhivery/pickup', [AdminOrderController::class, 'requestDelhiveryPickup'])->name('orders.delhivery.pickup');
+    Route::post('orders/{order}/delhivery/cancel', [AdminOrderController::class, 'cancelDelhiveryShipment'])->name('orders.delhivery.cancel');
 
     // Users / Customers
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');

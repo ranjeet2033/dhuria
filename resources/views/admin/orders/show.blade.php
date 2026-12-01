@@ -209,6 +209,85 @@
                 @endif
             </div>
 
+            <!-- OneDelhivery Logistics Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center space-x-3">
+                        <div class="h-8 w-8 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center font-bold text-sm">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">OneDelhivery Courier Dispatch</h4>
+                            <span class="text-[11px] text-slate-400">Direct Delhivery One Waybill generation, pickup scheduling &amp; tracking</span>
+                        </div>
+                    </div>
+                    @if(!empty($order->delhivery_waybill))
+                        <span class="bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase px-2.5 py-1 rounded-full border border-emerald-200">
+                            {{ $order->delhivery_status ?: 'Manifested' }}
+                        </span>
+                    @else
+                        <span class="bg-slate-100 text-slate-600 text-xs font-extrabold uppercase px-2.5 py-1 rounded-full">
+                            Not Yet Dispatched
+                        </span>
+                    @endif
+                </div>
+
+                @if(!empty($order->delhivery_waybill))
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-red-50/40 border border-red-100 p-4 rounded-xl">
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-red-700">Waybill Number</span>
+                            <span class="font-mono font-black text-red-900 select-all">{{ $order->delhivery_waybill }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-red-700">Delhivery Status</span>
+                            <span class="font-bold text-slate-900">{{ $order->delhivery_status ?: 'Manifested' }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase font-bold text-red-700">Pickup Request ID</span>
+                            <span class="font-mono font-bold text-slate-900">{{ $order->delhivery_pickup_id ?: 'Not Scheduled' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="{{ route('admin.orders.delhivery.track', $order->id) }}" class="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Track Live via OneDelhivery</span>
+                        </a>
+                        <a href="https://www.delhivery.com/track/package/{{ $order->delhivery_waybill }}" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Public Tracking Page</span>
+                        </a>
+                        <form method="POST" action="{{ route('admin.orders.delhivery.pickup', $order->id) }}" class="inline">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                                <i class="fa-solid fa-calendar-check"></i>
+                                <span>Schedule Pickup</span>
+                            </button>
+                        </form>
+                        @if(strtolower((string) $order->delhivery_status) !== 'cancelled')
+                            <form method="POST" action="{{ route('admin.orders.delhivery.cancel', $order->id) }}" onsubmit="return confirm('Cancel OneDelhivery shipment {{ $order->delhivery_waybill }}?')" class="inline">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                                    <i class="fa-solid fa-ban"></i>
+                                    <span>Cancel Shipment</span>
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                @else
+                    <div class="p-4 bg-slate-50 border border-slate-200/60 rounded-xl space-y-3">
+                        <p class="text-xs text-slate-600">Send this order directly to OneDelhivery to manifest the parcel and auto-generate a Waybill tracking number.</p>
+                        <form method="POST" action="{{ route('admin.orders.delhivery.create', $order->id) }}" onsubmit="return confirm('Dispatch order #{{ $order->order_number }} via OneDelhivery now?')">
+                            @csrf
+                            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl transition shadow-md shadow-red-600/20 flex items-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Dispatch via OneDelhivery (Generate Waybill)</span>
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
             <!-- Shiprocket Logistics Card -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">

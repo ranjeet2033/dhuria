@@ -108,6 +108,12 @@
                     <span>Testimonials</span>
                 </a>
 
+                <a href="{{ route('admin.client-stories.index') }}" 
+                   class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.client-stories.*') ? 'admin-nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <i class="fa-solid fa-photo-film w-5 text-center text-slate-400"></i>
+                    <span>Videos &amp; Photos</span>
+                </a>
+
                 <a href="{{ route('admin.users.index') }}" 
                    class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'admin-nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <i class="fa-solid fa-users w-5 text-center text-slate-400"></i>

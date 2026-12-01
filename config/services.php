@@ -44,6 +44,7 @@ return [
     'razorpay' => [
         'key' => env('RAZORPAY_KEY'),
         'secret' => env('RAZORPAY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 
     'ups' => [
@@ -51,6 +52,12 @@ return [
         'client_secret'  => env('UPS_CLIENT_SECRET'),
         'account_number' => env('UPS_ACCOUNT_NUMBER'),
         'sandbox'        => env('UPS_SANDBOX', true),
+    ],
+
+    'delhivery' => [
+        'token'           => env('DELHIVERY_API_TOKEN'),
+        'pickup_location' => env('DELHIVERY_PICKUP_LOCATION'),
+        'sandbox'         => env('DELHIVERY_SANDBOX', false),
     ],
 
     'google' => [

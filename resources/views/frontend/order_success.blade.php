@@ -215,7 +215,17 @@
                             </div>
                         @endif
 
-                        @if($order->delivery_type === 'online_delivery' && $order->ups_tracking_number)
+                        @if($order->delivery_type === 'online_delivery' && !empty($order->delhivery_waybill))
+                            <div class="pt-3 border-t border-gray-100 space-y-2">
+                                <span class="text-[10px] text-gray-400 uppercase tracking-widest block font-bold">OneDelhivery Waybill</span>
+                                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center justify-between">
+                                    <span class="font-mono text-xs font-bold text-gray-800 select-all">{{ $order->delhivery_waybill }}</span>
+                                    <a href="https://www.delhivery.com/track/package/{{ $order->delhivery_waybill }}" target="_blank" class="text-[10px] bg-red-600 text-white font-extrabold px-2.5 py-1.5 rounded-lg hover:bg-red-700 transition cursor-pointer">
+                                        Track
+                                    </a>
+                                </div>
+                            </div>
+                        @elseif($order->delivery_type === 'online_delivery' && $order->ups_tracking_number)
                             <div class="pt-3 border-t border-gray-100 space-y-2">
                                 <span class="text-[10px] text-gray-400 uppercase tracking-widest block font-bold">UPS Tracking Number</span>
                                 <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center justify-between">

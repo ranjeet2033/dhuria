@@ -980,10 +980,10 @@
         <a href="/" class="flora-nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
       </li>
 
-      <!-- MadhuCurex / Shop with Dropdown -->
+      <!-- Shop with Dropdown -->
       <li class="flora-nav-item">
         <a href="{{ route('shop') }}" class="flora-nav-link {{ request()->is('shop') ? 'active' : '' }}">
-          <span>MadhuCurex</span>
+          <span>Shop</span>
           <i class="bi bi-chevron-down arrow"></i>
         </a>
         <ul class="flora-dropdown">

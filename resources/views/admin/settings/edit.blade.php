@@ -110,7 +110,7 @@
                 <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Razorpay Webhook Secret (Optional)</label>
                 <input type="text" name="razorpay_webhook_secret" value="{{ $settings['razorpay_webhook_secret'] ?? config('services.razorpay.webhook_secret') }}" placeholder="Enter secret configured in Razorpay Webhooks"
                        class="w-full border border-slate-200 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50 font-mono">
-                <span class="text-[10px] text-slate-400">Webhook URL: <code class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">{{ url('/checkout/razorpay-webhook') }}</code></span>
+                <span class="text-[10px] text-slate-400">Webhook URL: <code class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">{{ route('webhook.razorpay') }}</code></span>
             </div>
         </div>
 
@@ -160,6 +160,87 @@
                 <input type="text" name="shiprocket_pickup_location" value="{{ $settings['shiprocket_pickup_location'] ?? 'Primary' }}" placeholder="Primary"
                        class="w-full border border-slate-200 focus:ring-1 focus:ring-purple-500 focus:border-purple-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
                 <span class="text-[10px] text-slate-400">Must exactly match the Pickup Location Name created in your Shiprocket Dashboard &rarr; Settings &rarr; Pickup Locations (default: "Primary")</span>
+            </div>
+        </div>
+
+        <!-- OneDelhivery (Delhivery One) Logistics Integration Settings -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center space-x-3">
+                    <div class="h-8 w-8 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-truck"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">OneDelhivery (Delhivery One) Logistics</h4>
+                        <span class="text-[11px] text-slate-400">Waybill manifestation, pincode serviceability, pickup requests &amp; live tracking</span>
+                    </div>
+                </div>
+                <span class="bg-red-50 text-red-700 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border border-red-200">
+                    Delhivery One
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5" x-data="{ showToken: false }">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">OneDelhivery API Token</label>
+                    <div class="relative">
+                        <input :type="showToken ? 'text' : 'password'" name="delhivery_api_token" value="{{ $settings['delhivery_api_token'] ?? config('services.delhivery.token') }}" placeholder="Enter Delhivery One API Token"
+                               class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm pl-4 pr-10 py-2.5 bg-slate-50/50 font-mono">
+                        <button type="button" @click="showToken = !showToken" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-red-600 focus:outline-none cursor-pointer">
+                            <i class="fa-solid text-sm" :class="showToken ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Found in Delhivery One &rarr; Settings &rarr; API Setup</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Registered Warehouse / Pickup Location Name</label>
+                    <input type="text" name="delhivery_pickup_location" value="{{ $settings['delhivery_pickup_location'] ?? config('services.delhivery.pickup_location') }}" placeholder="e.g. Dhuria_Warehouse_Delhi"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
+                    <span class="text-[10px] text-slate-400">Must match exact warehouse name created in Delhivery One</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Pickup City</label>
+                    <input type="text" name="delhivery_pickup_city" value="{{ $settings['delhivery_pickup_city'] ?? 'New Delhi' }}" placeholder="New Delhi"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Pickup Pincode</label>
+                    <input type="text" name="delhivery_pickup_pin" value="{{ $settings['delhivery_pickup_pin'] ?? '110001' }}" placeholder="110001" maxlength="6"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Pickup Phone</label>
+                    <input type="text" name="delhivery_pickup_phone" value="{{ $settings['delhivery_pickup_phone'] ?? ($settings['site_phone'] ?? '9318445297') }}" placeholder="9318445297"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Seller GSTIN (Optional)</label>
+                    <input type="text" name="delhivery_seller_gst" value="{{ $settings['delhivery_seller_gst'] ?? '' }}" placeholder="e.g. 07AAAAA0000A1Z5"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50 font-mono">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Warehouse Street Address</label>
+                    <input type="text" name="delhivery_pickup_address" value="{{ $settings['delhivery_pickup_address'] ?? ($settings['site_address'] ?? '') }}" placeholder="Complete pickup address"
+                           class="w-full border border-slate-200 focus:ring-1 focus:ring-red-500 focus:border-red-500 rounded-xl text-sm px-4 py-2.5 bg-slate-50/50">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Environment Mode</label>
+                    <input type="hidden" name="delhivery_sandbox" value="0">
+                    <label class="flex items-center space-x-3 cursor-pointer border border-slate-200 rounded-xl px-4 py-2.5 bg-slate-50/50">
+                        <input type="checkbox" name="delhivery_sandbox" value="1" @checked(($settings['delhivery_sandbox'] ?? '0') == '1')
+                               class="rounded border-slate-300 text-red-600 focus:ring-red-500 h-4 w-4">
+                        <span class="text-xs font-semibold text-slate-700">Use Staging / Sandbox Mode (<code>staging-express.delhivery.com</code>)</span>
+                    </label>
+                </div>
             </div>
         </div>
 
